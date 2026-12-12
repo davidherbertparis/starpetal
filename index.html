@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; media-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#1c1653">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Starpetal">
+<title>Starpetal</title>
+<link rel="icon" type="image/png" href="petal.png">
+<link rel="apple-touch-icon" href="petal.png">
+<style id="sky">
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:radial-gradient(ellipse at 50% 110%,#5447b1 0%,#242262 49%,#100f34 85%);color:#fdf8ff;font:18px/1.4 system-ui,sans-serif;text-align:center;display:grid;place-items:center}article{padding:18px;max-width:430px}img{width:min(93px,22vh);height:auto;image-rendering:pixelated;filter:drop-shadow(0 5px 25px #d868ff55)}
+h1{font:bold clamp(28px,7vw,43px)/1.05 monospace;letter-spacing:1.6px;text-transform:uppercase;color:#ffed78;text-shadow:0 3px #ed6940,0 6px #130e37;margin:14px 0 24px}
+p{margin:7px 0;font-weight:600}small{font-size:15px;color:#cfc4ff}button{font:inherit;padding:10px 28px;border:0;border-radius:12px;background:#5fffeb;color:#12103d;cursor:pointer}#loading{margin:18px auto;max-width:180px;height:9px;background:#160e38;border-radius:5px;overflow:hidden}#loading:before{content:'';display:block;background:#59f6e1;height:100%;width:33%;animation:running 1.4s infinite alternate ease-in-out;border-radius:6px}@keyframes running{to{transform:translateX(200%)}}
+</style>
+</head><body>
+<article><img alt="" src="petal.png"><h1>Starpetal</h1>
+<div role="status"><p id="status">Opening your game…</p>
+<small id="detail"></small></div>
+<div id="loading"></div><button id="retry" hidden>Try again</button>
+<noscript>Please enable JavaScript to play.</noscript></article>
+<script>
+(async()=>{
+ const id=name=>document.getElementById(name);
+ function status(title,message,retry=false){
+   id('status').textContent=title;id('detail').textContent=message;
+   id('loading').hidden=true;
+   if(retry){id('retry').hidden=false;id('retry').onclick=()=>location.reload()}
+ }
+ window.addEventListener('hashchange',()=>location.reload());
+ const token=location.hash.slice(1);
+ if(!/^[a-zA-Z0-9_-]{43}$/.test(token)){
+  status('This game needs a family link.','Open the complete link or scan the family QR code.');return
+ }
+ if(!window.crypto?.subtle){
+  status('Please use Safari or Chrome.','Open the full link in an up-to-date browser.');return
+ }
+ let bytes;
+ try{
+  const data=await fetch('sky-d14a199abae3.bin',{credentials:'omit',referrerPolicy:'no-referrer'});
+  if(!data.ok)throw Error();
+  bytes=new Uint8Array(await data.arrayBuffer());
+  if(bytes.length!==7624721)throw Error()
+ }catch(e){status('The download paused.','Check your connection and try again.',true);return}
+ let page;
+ try{
+   const raw=Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
+   const key=await crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['decrypt']);
+   const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12)},key,bytes.subarray(12));
+   page=new TextDecoder().decode(clear)
+ }catch(e){status('This link didn’t unlock the game.','Open the original family link or scan the QR code again.');return}
+ const parsed=new DOMParser().parseFromString(page,'text/html');
+ const sources=Array.from(parsed.scripts,el=>{const js=el.textContent;el.remove();return js});
+ if(sources.length!==6||!parsed.getElementById('screen')){
+  status('Couldn’t load this edition.','Try opening the link again.',true);return
+ }
+ for(const css of parsed.querySelectorAll('style'))document.head.appendChild(document.importNode(css,true));
+ id('sky').remove();
+ document.title=parsed.title;
+ document.body.replaceWith(document.importNode(parsed.body,true));
+ for(const source of sources){
+  const script=document.createElement('script');script.textContent=source;document.body.appendChild(script);
+  script.remove()
+ }
+})();
+</script>
+</body></html>
