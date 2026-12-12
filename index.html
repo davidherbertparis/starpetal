@@ -54,7 +54,7 @@ p{margin:7px 0;font-weight:600}small{font-size:15px;color:#cfc4ff}button{font:in
    page=new TextDecoder().decode(clear)
  }catch(e){status('This link didn’t unlock the game.','Open the original family link or scan the QR code again.');return}
  const parsed=new DOMParser().parseFromString(page,'text/html');
- const sources=Array.from(parsed.scripts,el=>{const js=el.textContent;el.remove();return js});
+ const sources=Array.from(parsed.scripts).map(el=>{const js=el.textContent;el.remove();return js});
  if(sources.length!==6||!parsed.getElementById('screen')){
   status('Couldn’t load this edition.','Try opening the link again.',true);return
  }
