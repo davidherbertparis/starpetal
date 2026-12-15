@@ -41,10 +41,10 @@ p{margin:7px 0;font-weight:600}small{font-size:15px;color:#cfc4ff}button{font:in
  }
  let bytes;
  try{
-  const data=await fetch('sky-6c7e2f123fae.bin',{credentials:'omit',referrerPolicy:'no-referrer'});
+  const data=await fetch('sky-dc7ada3be845.bin',{credentials:'omit',referrerPolicy:'no-referrer'});
   if(!data.ok)throw Error();
   bytes=new Uint8Array(await data.arrayBuffer());
-  if(bytes.length!==7795028)throw Error()
+  if(bytes.length!==7797486)throw Error()
  }catch(e){status('The download paused.','Check your connection and try again.',true);return}
  let page;
  try{
